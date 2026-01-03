@@ -1,0 +1,45 @@
+local player = game.Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local flying = false
+local speed = 50
+
+local function startFly()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+	local bv = Instance.new("BodyVelocity")
+	bv.Name = "FlyVelocity"
+	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+	bv.Velocity = Vector3.new(0, speed, 0)
+	bv.Parent = humanoidRootPart
+
+	RunService.RenderStepped:Connect(function()
+		if flying and bv.Parent then
+			bv.Velocity = Vector3.new(0, speed, 0)
+		end
+	end)
+end
+
+local function stopFly()
+	local character = player.Character
+	if character then
+		local hrp = character:FindFirstChild("HumanoidRootPart")
+		if hrp and hrp:FindFirstChild("FlyVelocity") then
+			hrp.FlyVelocity:Destroy()
+		end
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input, gpe)
+	if gpe then return end
+	if input.KeyCode == Enum.KeyCode.F then
+		flying = not flying
+		if flying then
+			startFly()
+		else
+			stopFly()
+		end
+	end
+end)
